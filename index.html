@@ -31,7 +31,11 @@
     const token = liff.getIDToken();
     if (!token) { show('LINEの確認ができませんでした。LINEのメニューから開き直してください。'); return; }
     const q = new URLSearchParams(location.search);
-    const page = (q.get('page') || '').replace(/[^a-z]/g, '').slice(0, 20);
+    let page = q.get('page') || '';
+    // LIFFのURL（https://liff.line.me/…?page=notice）から来たときは、liff.state に入って渡されることがある
+    const st = q.get('liff.state');
+    if (!page && st) { try { page = new URLSearchParams(st.slice(st.indexOf('?') + 1)).get('page') || ''; } catch (e) { page = ''; } }
+    page = page.replace(/[^a-z]/g, '').slice(0, 20);
     frame.onload = function () { msg.style.display = 'none'; frame.style.display = 'block'; };
     frame.src = APP_URL + '?lt=' + encodeURIComponent(token) + (page ? '&page=' + page : '');
   }).catch(function () {
