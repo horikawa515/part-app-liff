@@ -26,6 +26,17 @@
   const frame = document.getElementById('app');
   function show(text) { msg.textContent = text; msg.style.display = 'flex'; frame.style.display = 'none'; }
 
+  // アプリの「ホーム画面にアイコンを置く」から頼まれたら、LINEの外のブラウザ（Safari／Chrome）で開く
+  // 開けるのは、ホーム画面用の入口ページだけです
+  const HOME_PAGE = 'https://horikawa515.github.io/part-app-liff/home.html?k=';
+  window.addEventListener('message', function (e) {
+    const d = e.data || {};
+    if (d.type !== 'partapp-open-external' || typeof d.url !== 'string') return;
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    if (d.url.indexOf(HOME_PAGE) !== 0 || !/^[0-9a-f]{64}$/.test(d.url.slice(HOME_PAGE.length))) return;
+    try { liff.openWindow({ url: d.url, external: true }); } catch (err) { location.href = d.url + '&openExternalBrowser=1'; }
+  });
+
   liff.init({ liffId: LIFF_ID }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     const token = liff.getIDToken();
